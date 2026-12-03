@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Antigravity Wrapped — Story Edition</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+    .font-display {
+      font-family: "Bahnschrift", "Arial Black", "Impact", "Segoe UI", system-ui, sans-serif;
+      font-stretch: condensed;
+      letter-spacing: -0.045em;
+      line-height: 0.92;
+    }
+    .font-editorial {
+      font-family: "Georgia", "Times New Roman", serif;
+      font-style: italic;
+      letter-spacing: -0.02em;
+    }
+    .font-mono-swiss {
+      font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+      letter-spacing: -0.02em;
+    }
+
+    .noise-overlay {
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+      pointer-events: none;
+    }
+    .swiss-grid {
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.07) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+    .swiss-grid-dark {
+      background-image:
+        linear-gradient(to right, rgba(0,0,0,0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0,0,0,0.07) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+
+    @keyframes meshDrift {
+      0% { transform: translate(0%, 0%) scale(1) rotate(0deg); }
+      33% { transform: translate(8%, -10%) scale(1.12) rotate(12deg); }
+      66% { transform: translate(-6%, 8%) scale(0.95) rotate(-8deg); }
+      100% { transform: translate(0%, 0%) scale(1) rotate(0deg); }
+    }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes marquee { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
+    @keyframes marqueeRev { 0% { transform: translateX(-50%); } 100% { transform: translateX(0%); } }
+    @keyframes slamIn {
+      0% { opacity: 0; transform: translateY(36px) scale(0.92) skewY(3deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) skewY(0deg); }
+    }
+    @keyframes popStamp {
+      0% { opacity: 0; transform: scale(1.45) rotate(-14deg); }
+      70% { opacity: 1; transform: scale(0.94) rotate(-4deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-5deg); }
+    }
+    @keyframes slideRight { 0% { opacity: 0; transform: translateX(-28px); } 100% { opacity: 1; transform: translateX(0); } }
+    @keyframes barGrowX { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+    @keyframes barGrowY { 0% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
+    @keyframes floatY { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-10px) rotate(4deg); } }
+    @keyframes pulseBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+    .anim-mesh { animation: meshDrift 11s ease-in-out infinite; }
+    .anim-mesh-2 { animation: meshDrift 14s ease-in-out infinite reverse; }
+    .anim-spin { animation: spinSlow 20s linear infinite; }
+    .anim-spin-rev { animation: spinRev 26s linear infinite; }
+    .anim-float { animation: floatY 5.5s ease-in-out infinite; }
+    .anim-beat { animation: pulseBeat 2.4s ease-in-out infinite; }
+    .anim-marquee { display: flex; width: max-content; animation: marquee 14s linear infinite; }
+    .anim-marquee-rev { display: flex; width: max-content; animation: marqueeRev 16s linear infinite; }
+
+    .k-slam { animation: slamIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .k-d1 { animation-delay: 0.08s; }
+    .k-d2 { animation-delay: 0.16s; }
+    .k-d3 { animation-delay: 0.25s; }
+    .k-d4 { animation-delay: 0.34s; }
+    .k-d5 { animation-delay: 0.44s; }
+    .k-stamp { animation: popStamp 0.55s 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .k-slide { animation: slideRight 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .k-barx { transform-origin: left; animation: barGrowX 0.75s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .k-bary { transform-origin: bottom; animation: barGrowY 0.65s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+    .paused-chrome { opacity: 0.22; transition: opacity 0.2s ease; }
+
+    .story-shell {
+      width: 100%;
+      max-width: 404px;
+      height: 718px;
+      max-height: calc(100dvh - 24px);
+      border-radius: 32px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 28px 70px -15px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.12);
+    }
+    @media (max-width: 460px) {
+      .story-outer { padding: 0 !important; }
+      .story-shell {
+        max-width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] m-0 p-0 min-h-dvh flex items-center justify-center">
+
+  <div class="story-outer w-full min-h-dvh flex flex-col items-center justify-center p-3 relative">
+
+    <!-- 9:16 INSTAGRAM STORY CONTAINER -->
+    <div id="storyShell" class="story-shell flex flex-col justify-between">
+
+      <!-- Dynamic Smooth Mesh Gradient Background -->
+      <div id="bgLayer" class="absolute inset-0 transition-all duration-700"></div>
+      <div id="blob1" class="absolute w-80 h-80 rounded-full blur-3xl opacity-60 -top-24 -right-20 anim-mesh pointer-events-none transition-colors duration-700"></div>
+      <div id="blob2" class="absolute w-72 h-72 rounded-full blur-3xl opacity-55 -bottom-24 -left-20 anim-mesh-2 pointer-events-none transition-colors duration-700"></div>
+      <div id="blob3" class="absolute w-52 h-52 rounded-full blur-2xl opacity-40 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 anim-float pointer-events-none transition-colors duration-700"></div>
+
+      <!-- Swiss Grid + Kinetic Shapes + Film Grain -->
+      <div id="gridLayer" class="absolute inset-0 swiss-grid"></div>
+      <div id="shapesLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+      <div class="absolute inset-0 noise-overlay"></div>
+
+      <!-- TOP IG STORY CHROME -->
+      <header id="storyChromeTop" class="relative z-30 px-3.5 pt-3.5 pb-1.5 transition-opacity duration-200">
+        <div id="progressRow" class="grid grid-cols-10 gap-1 mb-2.5"></div>
+
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <!-- Antigravity Mini Emblem -->
+            <div id="avatarBadge" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 border border-white/30 shadow-sm">
+              <svg width="18" height="18" viewBox="0 0 32 32" fill="none">
+                <path d="M16 4L27 26H21.2L16 15.2L10.8 26H5L16 4Z" fill="currentColor"/>
+                <ellipse cx="16" cy="20.5" rx="12" ry="4" stroke="currentColor" stroke-width="2" transform="rotate(-14 16 20.5)"/>
+              </svg>
+            </div>
+            <div class="min-w-0 leading-tight">
+              <div class="flex items-center gap-1.5">
+                <span id="handleText" class="text-xs font-bold tracking-tight truncate">user.wrapped</span>
+                <span id="yearBadge" class="text-xs opacity-65 font-mono-swiss">2026</span>
+              </div>
+              <div id="slideSublabel" class="text-xs opacity-70 truncate">Antigravity Wrapped</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="pauseBtn" type="button" aria-label="Pause or Play"
+              class="w-7 h-7 rounded-full bg-black/20 backdrop-blur-md border border-white/20 flex items-center justify-center text-xs font-bold cursor-pointer hover:bg-black/35 transition">
+              ❚❚
+            </button>
+            <button id="restartBtn" type="button" aria-label="Restart Story"
+              class="w-7 h-7 rounded-full bg-black/20 backdrop-blur-md border border-white/20 flex items-center justify-center text-xs font-bold cursor-pointer hover:bg-black/35 transition">
+              ↺
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- TAP ZONES -->
+      <div id="tapZone" class="absolute inset-0 z-20 cursor-pointer"></div>
+
+      <!-- MAIN SLIDE CONTENT -->
+      <main id="slideStage" class="relative z-10 flex-1 flex flex-col justify-center px-5 py-1 overflow-hidden pointer-events-none"></main>
+
+      <!-- BOTTOM CHROME: ANTIGRAVITY WATERMARK + EXPORT CONTROLS -->
+      <footer id="storyChromeBottom" class="relative z-30 px-3.5 pb-3.5 pt-2 flex items-center justify-between gap-2 transition-opacity duration-200">
+        <!-- Official-Style Antigravity Wrapped Watermark -->
+        <div id="watermarkPill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/25 backdrop-blur-md border border-white/15">
+          <svg width="14" height="14" viewBox="0 0 32 32" fill="none" class="shrink-0">
+            <path d="M16 4L27 26H21.2L16 15.2L10.8 26H5L16 4Z" fill="currentColor"/>
+            <ellipse cx="16" cy="20.5" rx="12" ry="4" stroke="currentColor" stroke-width="2.2" transform="rotate(-14 16 20.5)"/>
+          </svg>
+          <span id="wmText" class="font-mono-swiss text-xs font-black tracking-tight">ANTIGRAVITY &bull; WRAPPED '26</span>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="exportPngBtn" type="button" title="Export slide ini jadi Foto HD (1080×1920)"
+            class="px-2.5 py-1 rounded-full text-xs font-bold bg-black/25 backdrop-blur-md border border-white/20 hover:bg-black/45 transition cursor-pointer">
+            📷 Foto
+          </button>
+          <button id="exportVidBtn" type="button" title="Export semua slide jadi Video Reel HD (1080×1920)"
+            class="px-2.5 py-1 rounded-full text-xs font-bold bg-black/25 backdrop-blur-md border border-white/20 hover:bg-black/45 transition cursor-pointer">
+            🎬 Video
+          </button>
+        </div>
+      </footer>
+
+      <!-- VIDEO RENDERING MODAL OVERLAY -->
+      <div id="renderOverlay" class="hidden absolute inset-0 z-50 bg-black/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center text-white space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-[#CCFF00] text-black flex items-center justify-center anim-beat">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <path d="M16 4L27 26H21.2L16 15.2L10.8 26H5L16 4Z" fill="currentColor"/>
+            <ellipse cx="16" cy="20.5" rx="12" ry="4" stroke="currentColor" stroke-width="2.2" transform="rotate(-14 16 20.5)"/>
+          </svg>
+        </div>
+        <div>
+          <div class="font-display text-2xl uppercase tracking-tight">MERENDER VIDEO HD 9:16</div>
+          <div id="renderStatus" class="font-mono-swiss text-xs text-white/75 mt-1">Menyiapkan canvas 1080×1920...</div>
+        </div>
+        <div class="w-full max-w-[240px] h-2 rounded-full bg-white/15 overflow-hidden">
+          <div id="renderBar" class="h-full bg-[#CCFF00] transition-all duration-150" style="width:0%"></div>
+        </div>
+        <button id="cancelRenderBtn" type="button"
+          class="px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs font-bold cursor-pointer hover:bg-white/25 transition">
+          Batal
+        </button>
+      </div>
+
+      <!-- Toast -->
+      <div id="toast"
+        class="absolute bottom-16 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-black text-white text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 whitespace-nowrap">
+        ✓ Berhasil!
+      </div>
+    </div>
+
+    <!-- Desktop Helper -->
+    <div class="hidden sm:flex items-center gap-3 mt-3 text-xs text-[var(--muted-foreground)] font-mono-swiss">
+      <span>Tap kiri/kanan</span>
+      <span>&bull;</span>
+      <span>Tahan = Pause</span>
+      <span>&bull;</span>
+      <span>📷 Foto 1080×1920</span>
+      <span>&bull;</span>
+      <span>🎬 Video Reel</span>
+    </div>
+  </div>
+
+  <!-- DATA PAYLOAD (Auto-injected by generate_wrapped.py) -->
+  <script>
+    window.WRAPPED_DATA = /*__WRAPPED_DATA__*/{
+      "user": "Dev",
+      "handle": "dev.wrapped",
+      "year": 2026,
+      "yearShort": "'26",
+      "period": "Jan – Des 2026",
+      "lang": "id",
+      "tzLabel": "WIB",
+      "stats": {
+        "totalTokens": 120500000,
+        "tokensNumber": "120,5",
+        "tokensUnit": "JT",
+        "novelsEq": 800,
+        "totalSteps": 8420,
+        "totalConvs": 42,
+        "mainConvs": 30,
+        "subConvs": 12,
+        "totalToolCalls": 3100,
+        "userMsgs": 210,
+        "ratio": 40,
+        "activeDays": 25,
+        "longestStreak": 5,
+        "laughs": 18,
+        "polite": 34,
+        "avgChars": 240,
+        "busiestDayDate": "12 Nov 2026",
+        "busiestDayMsgs": 32
+      },
+      "topProjects": [
+        { "n": "my-saas-app", "s": 3100, "tag": "Main Repo" },
+        { "n": "portfolio-v2", "s": 2200, "tag": "Frontend" },
+        { "n": "PC & Life Ops", "s": 1600, "tag": "General" },
+        { "n": "api-gateway", "s": 980, "tag": "Backend" },
+        { "n": "dotfiles", "s": 540, "tag": "Config" }
+      ],
+      "topSessions": [
+        { "title": "my-saas-app — Deep Refactor", "steps": 1840, "date": "12 Nov 2026" },
+        { "title": "portfolio-v2 — Kinetic UI", "steps": 1210, "date": "20 Nov 2026" }
+      ],
+      "hours": [2,0,0,0,0,0,0,4,10,14,18,16,12,28,24,20,10,8,12,8,6,10,16,8],
+      "peakHour": 13,
+      "peakHourCount": 28,
+      "sleepPrompts": 0,
+      "weekdays": [
+        { "d": "SEN", "v": 34 },
+        { "d": "SEL", "v": 28 },
+        { "d": "RAB", "v": 64 },
+        { "d": "KAM", "v": 22 },
+        { "d": "JUM", "v": 44 },
+        { "d": "SAB", "v": 12 },
+        { "d": "MIN", "v": 6 }
+      ],
+      "peakDay": "RABU",
+      "peakDayCount": 64,
+      "peakDayPct": 30,
+      "quietDay": "MINGGU",
+      "quietDayCount": 6,
+      "topTools": [
+        { "n": "run_command", "c": 940 },
+        { "n": "read / view_file", "c": 780 },
+        { "n": "edit / replace", "c": 610 },
+        { "n": "write_file", "c": 420 },
+        { "n": "call_mcp_tool", "c": 120 }
+      ],
+      "models": [
+        { "n": "Gemini 4 Neon", "p": 68, "c": "#CCFF00" },
+        { "n": "Gemini 4 Carbon", "p": 18, "c": "#FF4D8D" },
+        { "n": "Gemini 4 Hydrogen", "p": 10, "c": "#38BDF8" },
+        { "n": "Other Models", "p": 4, "c": "#FFFFFF" }
+      ],
+      "mantra": "\"CEK SAMPAI AKARNYA!\"",
+      "mantraSub": "Tiap buka repo baru, langsung suruh agent bedah semua file dulu. Trust issue sama codebase sendiri ya bang? 🤨",
+      "funPrompts": [
+        "⚡ \"Rapihin project ini biar clean banget\"",
+        "🔥 \"Debug error yang bikin pusing seharian\"",
+        "✨ \"Bikinin UI yang estetik & ga pasaran\""
+      ],
+      "archetype": {
+        "title": "THE FULL-STACK ARCHITECT",
+        "accentWord": "ARCHITECT",
+        "desc": "Si paling serba bisa. Dari backend, frontend, sampai oprek sistem—semua disikat bareng Antigravity.",
+        "tags": ["#BuilderMode", "#TimGaspol", "#AIWhisperer"]
+      }
+    }/*__END_WRAPPED_DATA__*/;
+  </script>
+
+  <script>
+    const D = window.WRAPPED_DATA;
+    const S = D.stats;
+    const SLIDE_DURATION = 6800;
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString(D.lang === "en" ? "en-US" : "id-ID");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.opacity = "1";
+      clearTimeout(showToast._tid);
+      showToast._tid = setTimeout(() => { t.style.opacity = "0"; }, 2400);
+    }
+
+    function shapesSVG(variant, strokeColor) {
+      const s = strokeColor || "rgba(255,255,255,0.22)";
+      const variants = [
+        `<svg class="absolute -right-12 top-16 w-48 h-48 anim-spin opacity-35" viewBox="0 0 200 200" fill="none">
+          <path d="M100 10 L114 86 L190 100 L114 114 L100 190 L86 114 L10 100 L86 86 Z" stroke="${s}" stroke-width="2.5"/>
+          <circle cx="100" cy="100" r="64" stroke="${s}" stroke-width="1.5" stroke-dasharray="8 8"/>
+        </svg>
+        <svg class="absolute -left-10 bottom-20 w-40 h-40 anim-spin-rev opacity-30" viewBox="0 0 160 160" fill="none">
+          <rect x="25" y="25" width="110" height="110" rx="22" stroke="${s}" stroke-width="2"/>
+          <rect x="45" y="45" width="70" height="70" rx="12" stroke="${s}" stroke-width="1.5" transform="rotate(45 80 80)"/>
+        </svg>`,
+        `<svg class="absolute -right-16 -bottom-10 w-64 h-64 anim-spin opacity-25" viewBox="0 0 240 240" fill="none">
+          <circle cx="120" cy="120" r="105" stroke="${s}" stroke-width="2" stroke-dasharray="14 10"/>
+          <circle cx="120" cy="120" r="72" stroke="${s}" stroke-width="1.5"/>
+          <circle cx="120" cy="120" r="38" stroke="${s}" stroke-width="2" stroke-dasharray="4 6"/>
+          <line x1="120" y1="0" x2="120" y2="240" stroke="${s}" stroke-width="1"/>
+          <line x1="0" y1="120" x2="240" y2="120" stroke="${s}" stroke-width="1"/>
+        </svg>`,
+        `<svg class="absolute right-4 top-20 w-24 h-24 anim-float opacity-35" viewBox="0 0 100 100" fill="none">
+          <path d="M10 30 L30 10 L50 30 L70 10 L90 30" stroke="${s}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M10 60 L30 40 L50 60 L70 40 L90 60" stroke="${s}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="absolute -left-14 top-1/3 w-36 h-36 rounded-full border-2 border-dashed opacity-25 anim-spin-rev" style="border-color:${s}"></div>`,
+        `<svg class="absolute right-3 bottom-24 w-32 h-32 anim-float opacity-30" viewBox="0 0 120 120" fill="none">
+          <path d="M30 15 V45 M15 30 H45 M90 15 V45 M75 30 H105 M30 75 V105 M15 90 H45 M90 75 V105 M75 90 H105" stroke="${s}" stroke-width="4" stroke-linecap="round"/>
+        </svg>`
+      ];
+      return variants[variant % variants.length];
+    }
+
+    const SLIDE_THEMES = [
+      { sublabel: D.period, bg: "linear-gradient(155deg, #090A0F 0%, #131926 55%, #0D1F12 100%)", g1: "#090A0F", g2: "#0D1F12", b1: "#CCFF00", b2: "#00F5A0", b3: "#3B82F6", ink: "#FFFFFF", darkGrid: false, shape: 0 },
+      { sublabel: "Bakar Token Nasional", bg: "linear-gradient(150deg, #0D1B4C 0%, #1E3A8A 48%, #4C1D95 100%)", g1: "#0D1B4C", g2: "#4C1D95", b1: "#FF4D8D", b2: "#38BDF8", b3: "#FACC15", ink: "#FFFFFF", darkGrid: false, shape: 1 },
+      { sublabel: "Top Obsession " + D.year, bg: "linear-gradient(160deg, #F6F4EC 0%, #EFECE1 55%, #FDE68A 100%)", g1: "#F6F4EC", g2: "#FDE68A", b1: "#FF3B30", b2: "#FF9500", b3: "#EC4899", ink: "#111111", darkGrid: true, shape: 2 },
+      { sublabel: "Signature Move", bg: "linear-gradient(155deg, #1A050A 0%, #4C0519 52%, #7C2D12 100%)", g1: "#1A050A", g2: "#7C2D12", b1: "#FB923C", b2: "#F43F5E", b3: "#FDE047", ink: "#FFFFFF", darkGrid: false, shape: 3 },
+      { sublabel: "Jam Gacor (" + D.tzLabel + ")", bg: "linear-gradient(160deg, #041C24 0%, #0B3B49 52%, #064E3B 100%)", g1: "#041C24", g2: "#064E3B", b1: "#34D399", b2: "#22D3EE", b3: "#A7F3D0", ink: "#FFFFFF", darkGrid: false, shape: 1 },
+      { sublabel: "Weekly Rhythm", bg: "linear-gradient(155deg, #2E1065 0%, #5B21B6 50%, #9D174D 100%)", g1: "#2E1065", g2: "#9D174D", b1: "#FDE047", b2: "#F472B6", b3: "#C084FC", ink: "#FFFFFF", darkGrid: false, shape: 0 },
+      { sublabel: "Senjata & AI Squad", bg: "linear-gradient(155deg, #070B14 0%, #111827 52%, #1E1B4B 100%)", g1: "#070B14", g2: "#1E1B4B", b1: "#22D3EE", b2: "#E879F9", b3: "#CCFF00", ink: "#FFFFFF", darkGrid: false, shape: 2 },
+      { sublabel: "Vibe Check & Aib", bg: "linear-gradient(155deg, #831843 0%, #BE123C 50%, #EA580C 100%)", g1: "#831843", g2: "#EA580C", b1: "#FDE047", b2: "#FB7185", b3: "#FFFFFF", ink: "#FFFFFF", darkGrid: false, shape: 3 },
+      { sublabel: "Your AI Persona", bg: "linear-gradient(160deg, #052E16 0%, #064E3B 45%, #111827 100%)", g1: "#052E16", g2: "#111827", b1: "#CCFF00", b2: "#34D399", b3: "#38BDF8", ink: "#FFFFFF", darkGrid: false, shape: 0 },
+      { sublabel: "Export & Share!", bg: "linear-gradient(155deg, #0A0A0C 0%, #18181B 55%, #0F172A 100%)", g1: "#0A0A0C", g2: "#0F172A", b1: "#CCFF00", b2: "#FF4D8D", b3: "#38BDF8", ink: "#FFFFFF", darkGrid: false, shape: 1 },
+    ];
+
+    const SLIDE_RENDERERS = [
+      // 0: INTRO
+      () => `
+        <div class="space-y-4">
+          <div class="-mx-5 overflow-hidden border-y border-white/15 py-1.5 bg-white/5 k-slam">
+            <div class="anim-marquee font-mono-swiss text-xs font-bold uppercase tracking-widest text-[#CCFF00]">
+              <span class="mx-3">★ ANTIGRAVITY WRAPPED ${D.yearShort}</span>
+              <span class="mx-3">★ ${D.user.toUpperCase()} EDITION</span>
+              <span class="mx-3">★ 100% DATA LOKAL</span>
+              <span class="mx-3">★ ANTIGRAVITY WRAPPED ${D.yearShort}</span>
+              <span class="mx-3">★ ${D.user.toUpperCase()} EDITION</span>
+              <span class="mx-3">★ 100% DATA LOKAL</span>
+            </div>
+          </div>
+          <div class="pt-2 space-y-2">
+            <div class="inline-block px-3 py-1 rounded-full bg-[#CCFF00] text-black font-mono-swiss text-xs font-black uppercase tracking-wider k-slam k-d1">
+              ISSUE NO. 01 // ${D.year}
+            </div>
+            <h1 class="font-display text-[54px] uppercase tracking-tighter text-white k-slam k-d2">
+              ${D.user.toUpperCase()},<br/>
+              <span class="font-editorial font-normal lowercase text-[#CCFF00] text-[48px]">jujur</span> DEH.
+            </h1>
+            <p class="text-sm font-medium text-white/85 leading-relaxed pt-1 k-slam k-d3">
+              Tahun ini kamu tuh beneran <strong>ngoding</strong>... apa cuma nyuruh Antigravity jadi <strong>kuli panggul digital</strong>? 😭
+            </p>
+          </div>
+          <div class="pt-2 flex items-center gap-3 k-stamp">
+            <div class="px-4 py-2 rounded-2xl border-2 border-[#CCFF00] bg-black/50 backdrop-blur-md">
+              <div class="font-mono-swiss text-xs text-[#CCFF00] font-bold">${S.activeDays} HARI AKTIF</div>
+              <div class="font-display text-2xl text-white">${S.totalConvs} SESI &bull; ${S.longestStreak} HR STREAK</div>
+            </div>
+          </div>
+          <div class="pt-1 font-mono-swiss text-xs text-white/60 k-slam k-d5">
+            Tap kanan buat buka aib ngodingmu &rarr;
+          </div>
+        </div>
+      `,
+
+      // 1: TOKENS
+      () => `
+        <div class="space-y-4">
+          <div class="font-mono-swiss text-xs uppercase tracking-widest text-[#FF8FB8] font-bold k-slam">
+            01 // TOTAL TOKEN DIBAKAR
+          </div>
+          <div class="k-slam k-d1">
+            <div class="font-display text-[66px] leading-[0.86] text-white">
+              ${S.tokensNumber}<span class="text-[#FACC15]">${S.tokensUnit}</span>
+            </div>
+            <div class="font-editorial text-2xl text-[#38BDF8] mt-1">
+              tokens processed. gila sih.
+            </div>
+          </div>
+          <p class="text-sm text-white/85 leading-relaxed k-slam k-d2">
+            Setara baca <strong>${fmt(S.novelsEq)} novel tebal</strong> nonstop. Kamu ngetik cuma <strong>${fmt(S.userMsgs)} prompt</strong>, tapi AI-nya kerja rodi sampai <strong>${fmt(S.totalSteps)} steps</strong> &amp; <strong>${fmt(S.totalToolCalls)} tool calls</strong>.
+          </p>
+          <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-4 space-y-1.5 k-slam k-d3">
+            <div class="flex justify-between items-baseline">
+              <span class="font-mono-swiss text-xs uppercase text-white/70">Rasio Mandor-Kuli</span>
+              <span class="font-display text-2xl text-[#FACC15]">1 : ${S.ratio}</span>
+            </div>
+            <div class="text-xs text-white/85 leading-snug">
+              Tiap <strong>1 chat</strong> kamu kirim, Antigravity lari <strong>${S.ratio} langkah</strong> + spawn <strong>${S.subConvs} subagent</strong>. Definisi bos besar tinggal nyeruput es teh 🧊
+            </div>
+          </div>
+        </div>
+      `,
+
+      // 2: TOP PROJECTS
+      () => {
+        const max = Math.max(1, ...(D.topProjects || []).map(p => p.s));
+        const colors = ["#FF3B30", "#111111", "#2563EB", "#7C3AED", "#059669"];
+        const rows = (D.topProjects || []).slice(0, 5).map((p, i) => `
+          <div class="space-y-1 k-slide" style="animation-delay:${0.1 + i*0.08}s">
+            <div class="flex items-baseline justify-between gap-2">
+              <div class="flex items-baseline gap-2 min-w-0">
+                <span class="font-mono-swiss text-xs font-black opacity-50">0${i+1}</span>
+                <span class="font-display text-xl uppercase truncate">${p.n}</span>
+              </div>
+              <span class="font-mono-swiss text-xs font-black shrink-0">${fmt(p.s)}</span>
+            </div>
+            <div class="h-2.5 w-full rounded-full bg-black/10 overflow-hidden">
+              <div class="h-full rounded-full k-barx" style="width:${Math.round((p.s/max)*100)}%; background:${colors[i%colors.length]}; animation-delay:${0.12 + i*0.08}s"></div>
+            </div>
+          </div>
+        `).join("");
+        return `
+          <div class="space-y-4 text-[#111111]">
+            <div class="k-slam">
+              <span class="inline-block px-2.5 py-0.5 rounded bg-black text-[#FDE68A] font-mono-swiss text-xs font-bold uppercase">
+                TOP 5 PROJECTS
+              </span>
+              <h2 class="font-display text-[38px] uppercase mt-2">
+                YANG PALING BIKIN <span class="font-editorial lowercase font-normal text-[#FF3B30]">pusing</span>
+              </h2>
+            </div>
+            <div class="space-y-2.5">${rows}</div>
+            <div class="rounded-2xl bg-black text-white p-3.5 text-xs leading-relaxed k-slam k-d5">
+              <strong class="text-[#FDE68A]">Juara #1:</strong> <strong>${D.topProjects[0]?.n || '-'}</strong> (${fmt(D.topProjects[0]?.s || 0)} steps) — paling sering bikin kamu bolak-balik manggil AI wkwk.
+            </div>
+          </div>
+        `;
+      },
+
+      // 3: SIGNATURE MOVE / MARATHON
+      () => `
+        <div class="space-y-4">
+          <div class="font-mono-swiss text-xs uppercase tracking-widest text-[#FDBA74] font-bold k-slam">
+            03 // CATCHPHRASE ${D.year}
+          </div>
+          <div class="k-slam k-d1">
+            <div class="font-display text-[46px] uppercase text-white leading-[0.92]">
+              ${D.mantra}
+            </div>
+          </div>
+          <p class="text-sm text-white/85 leading-relaxed k-slam k-d2">
+            ${D.mantraSub}
+          </p>
+          <div class="space-y-2 pt-1 k-slam k-d3">
+            ${(D.topSessions || []).slice(0, 2).map((ts, i) => `
+              <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 px-4 py-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-mono-swiss text-xs ${i===0?'text-[#FDBA74]':'text-[#FDA4AF]'} font-bold truncate">${i===0?'🏆 REKOR #1':'🔥 REKOR #2'} — ${ts.title}</div>
+                  <div class="text-xs text-white/75">${ts.date}</div>
+                </div>
+                <div class="font-display text-2xl text-white shrink-0">${fmt(ts.steps)}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `,
+
+      // 4: PEAK HOURS
+      () => {
+        const maxH = Math.max(1, ...(D.hours || [1]));
+        const bars = (D.hours || []).map((v, h) => {
+          const pct = v === 0 ? 5 : Math.max(10, Math.round((v / maxH) * 100));
+          const col = v === 0 ? "rgba(255,255,255,0.16)" : (h === D.peakHour || Math.abs(h - D.peakHour) === 1 ? "#34D399" : (h >= 22 ? "#FACC15" : "rgba(255,255,255,0.65)"));
+          return `<div class="flex-1 h-28 flex items-end"><div class="w-full rounded-t-sm k-bary" style="height:${pct}%; background:${col}; animation-delay:${h*0.02}s"></div></div>`;
+        }).join("");
+        const sleepNote = D.sleepPrompts === 0
+          ? `<span class="inline-block px-2 py-0.5 rounded bg-[#34D399] text-black font-bold">RESPECT:</span> Jam <strong>01–06 pagi = 0 prompt</strong>. Langka banget anak IT yang masih inget tidur! 🛌✨`
+          : `<span class="inline-block px-2 py-0.5 rounded bg-[#FACC15] text-black font-bold">MODE KALONG:</span> <strong>${D.sleepPrompts} prompt</strong> dikirim jam 01–06 pagi. Tolong tidur bang 😭`;
+        return `
+          <div class="space-y-4">
+            <div class="k-slam">
+              <div class="font-mono-swiss text-xs uppercase tracking-widest text-[#34D399] font-bold">04 // BIOLOGICAL CLOCK</div>
+              <h2 class="font-display text-[42px] uppercase mt-1">
+                JAM <span class="text-[#34D399]">${String(D.peakHour).padStart(2,'0')}:00</span> ${D.tzLabel}<br/>
+                <span class="font-editorial lowercase font-normal text-3xl text-[#A7F3D0]">mode turbo aktif</span>
+              </h2>
+            </div>
+            <div class="rounded-2xl bg-black/30 backdrop-blur-md border border-white/15 p-3.5 k-slam k-d2">
+              <div class="flex items-end gap-[3px]">${bars}</div>
+              <div class="flex justify-between font-mono-swiss text-xs text-white/60 mt-2 pt-1.5 border-t border-white/10">
+                <span>00</span><span>06</span><span class="text-[#34D399] font-bold">${String(D.peakHour).padStart(2,'0')}★</span><span>18</span><span class="text-[#FACC15] font-bold">22☾</span>
+              </div>
+            </div>
+            <p class="text-xs text-white/85 leading-relaxed k-slam k-d3">
+              Puncak produktivitasmu di jam <strong>${String(D.peakHour).padStart(2,'0')}:00 ${D.tzLabel}</strong> (<strong>${D.peakHourCount} prompt</strong>).<br/><br/>${sleepNote}
+            </p>
+          </div>
+        `;
+      },
+
+      // 5: WEEKLY RHYTHM
+      () => {
+        const maxD = Math.max(1, ...(D.weekdays || []).map(w => w.v));
+        const cols = (D.weekdays || []).map((w, i) => {
+          const pct = Math.max(8, Math.round((w.v / maxD) * 100));
+          const isPeak = w.v === maxD;
+          return `
+            <div class="flex-1 flex flex-col items-center gap-1.5">
+              <span class="font-mono-swiss text-xs font-bold ${isPeak ? 'text-[#FDE047]' : 'text-white/70'}">${w.v}</span>
+              <div class="w-full h-28 flex items-end">
+                <div class="w-full rounded-t-lg k-bary" style="height:${pct}%; background:${isPeak ? '#FDE047' : 'rgba(255,255,255,0.28)'}; animation-delay:${i*0.06}s"></div>
+              </div>
+              <span class="font-mono-swiss text-xs font-black ${isPeak ? 'text-[#FDE047]' : 'text-white/75'}">${w.d}</span>
+            </div>
+          `;
+        }).join("");
+        return `
+          <div class="space-y-4">
+            <div class="k-slam">
+              <div class="font-mono-swiss text-xs uppercase tracking-widest text-[#FDE047] font-bold">05 // HARI KERAMAT</div>
+              <h2 class="font-display text-[46px] uppercase mt-1">
+                ${D.peakDay} = <span class="text-[#FDE047]">${D.peakDayCount}</span><br/>
+                ${D.quietDay} = <span class="font-editorial lowercase font-normal text-4xl text-white/70">cuma ${D.quietDayCount}.</span>
+              </h2>
+            </div>
+            <div class="rounded-2xl bg-black/25 backdrop-blur-md border border-white/15 p-4 k-slam k-d2">
+              <div class="flex items-end gap-2">${cols}</div>
+            </div>
+            <p class="text-xs text-white/85 leading-relaxed k-slam k-d3">
+              <strong>${D.peakDayPct}% aktivitasmu</strong> numpuk di hari <strong>${D.peakDay}</strong>. Hari ${D.quietDay}? Cuma ${D.quietDayCount} prompt. Valid sih, <em>work-life balance</em> harus dijaga 💅
+            </p>
+          </div>
+        `;
+      },
+
+      // 6: TOOLS & MODELS
+      () => {
+        const topTool = D.topTools[0] || { n: "run_command", c: 0 };
+        const topModel = D.models[0] || { n: "Gemini 4 Neon", p: 100 };
+        return `
+          <div class="space-y-4">
+            <div class="k-slam">
+              <div class="font-mono-swiss text-xs uppercase tracking-widest text-[#22D3EE] font-bold">06 // SENJATA UTAMA</div>
+              <h2 class="font-display text-[40px] uppercase mt-1">
+                ALERGI NGETIK<br/><span class="text-[#22D3EE]">TERMINAL</span> SENDIRI?
+              </h2>
+            </div>
+            <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-3.5 space-y-1.5 k-slam k-d1">
+              <div class="flex items-center justify-between">
+                <span class="font-mono-swiss text-xs font-bold text-[#CCFF00]">#1 ${topTool.n}</span>
+                <span class="font-display text-2xl text-white">${fmt(topTool.c)}x</span>
+              </div>
+              <div class="text-xs text-white/75">
+                Diikuti ${D.topTools.slice(1,4).map(t => `<span class="font-mono-swiss text-white">${t.n}</span> (${fmt(t.c)}x)`).join(", ")}.
+              </div>
+            </div>
+            <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-3.5 space-y-2.5 k-slam k-d2">
+              <div class="flex justify-between items-center text-xs">
+                <span class="font-mono-swiss uppercase text-white/70 font-bold">AI Squad Carry</span>
+                <span class="font-bold text-[#CCFF00]">${topModel.n} &bull; ${topModel.p}%</span>
+              </div>
+              <div class="h-4 w-full rounded-full overflow-hidden flex bg-black/40">
+                ${D.models.map(m => `<div style="width:${m.p}%; background:${m.c}"></div>`).join("")}
+              </div>
+              <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-white/80">
+                ${D.models.map(m => `<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:${m.c}"></span>${m.n} ${m.p}%</span>`).join("")}
+              </div>
+            </div>
+            <p class="text-xs text-white/75 k-slam k-d3">
+              ${topModel.p}% hidupmu di-carry <strong>${topModel.n}</strong>. Setia banget bang, gak kayak yang itu tuh 🤭
+            </p>
+          </div>
+        `;
+      },
+
+      // 7: VIBE CHECK
+      () => `
+        <div class="space-y-4">
+          <div class="k-slam">
+            <div class="font-mono-swiss text-xs uppercase tracking-widest text-[#FDE047] font-bold">07 // VIBE CHECK</div>
+            <h2 class="font-display text-[42px] uppercase mt-1">
+              ANAK PALING <span class="font-editorial lowercase font-normal text-[#FDE047]">sopan</span><br/>DI SERVER AI
+            </h2>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 k-slam k-d1">
+            <div class="rounded-2xl bg-black/25 backdrop-blur-md border border-white/20 p-3.5 text-center">
+              <div class="font-display text-4xl text-[#FDE047]">${S.laughs}x</div>
+              <div class="font-mono-swiss text-xs font-bold mt-0.5">wkwk / hehe</div>
+              <div class="text-xs text-white/70">Tetap cengengesan</div>
+            </div>
+            <div class="rounded-2xl bg-black/25 backdrop-blur-md border border-white/20 p-3.5 text-center">
+              <div class="font-display text-4xl text-white">${S.polite}x</div>
+              <div class="font-mono-swiss text-xs font-bold mt-0.5">tolong / dong</div>
+              <div class="text-xs text-white/70">Aman pas AI takeover</div>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-black/30 backdrop-blur-md border border-white/20 p-3.5 space-y-2 k-slam k-d2">
+            <div class="font-mono-swiss text-xs font-bold uppercase text-[#FDE047]">Request Paling Random ${D.year}:</div>
+            <div class="space-y-1.5 text-xs text-white/90">
+              ${(D.funPrompts || []).slice(0,3).map(fp => `<div class="px-2.5 py-1.5 rounded-xl bg-white/10">${fp}</div>`).join("")}
+            </div>
+          </div>
+        </div>
+      `,
+
+      // 8: ARCHETYPE
+      () => `
+        <div class="text-center space-y-4">
+          <div class="w-20 h-20 mx-auto rounded-3xl bg-[#CCFF00] text-black flex items-center justify-center shadow-xl anim-beat k-slam">
+            <svg width="46" height="46" viewBox="0 0 46 46" fill="none">
+              <circle cx="23" cy="23" r="18" stroke="#000" stroke-width="3" stroke-dasharray="6 4"/>
+              <circle cx="23" cy="23" r="9" stroke="#000" stroke-width="3"/>
+              <circle cx="23" cy="23" r="3.5" fill="#000"/>
+              <path d="M23 2V9M23 37V44M2 23H9M37 23H44" stroke="#000" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="k-slam k-d1">
+            <div class="font-mono-swiss text-xs uppercase tracking-widest text-[#CCFF00] font-bold">YOUR ${D.year} ARCHETYPE</div>
+            <h2 class="font-display text-[36px] uppercase leading-[0.94] mt-1.5">
+              ${D.archetype.title}
+            </h2>
+          </div>
+          <p class="text-xs text-white/85 leading-relaxed px-1 k-slam k-d2">
+            ${D.archetype.desc}
+          </p>
+          <div class="flex flex-wrap justify-center gap-1.5 pt-1 k-slam k-d3">
+            ${(D.archetype.tags || []).map((t, i) => `
+              <span class="px-3 py-1 rounded-full ${i===2 ? 'bg-[#CCFF00] text-black font-black' : 'bg-white/10 border border-white/20 font-bold'} font-mono-swiss text-xs">${t}</span>
+            `).join("")}
+          </div>
+        </div>
+      `,
+
+      // 9: FINAL SUMMARY RECEIPT
+      () => `
+        <div class="space-y-3">
+          <div class="-mx-5 overflow-hidden bg-[#CCFF00] text-black py-1 k-slam">
+            <div class="anim-marquee-rev font-mono-swiss text-xs font-black uppercase">
+              <span class="mx-3">ANTIGRAVITY WRAPPED ${D.year}</span>
+              <span class="mx-3">● ${D.user.toUpperCase()}</span>
+              <span class="mx-3">● ${S.tokensNumber}${S.tokensUnit} TOKENS</span>
+              <span class="mx-3">ANTIGRAVITY WRAPPED ${D.year}</span>
+              <span class="mx-3">● ${D.user.toUpperCase()}</span>
+              <span class="mx-3">● ${S.tokensNumber}${S.tokensUnit} TOKENS</span>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-white text-black p-4 space-y-2.5 shadow-2xl k-slam k-d1">
+            <div class="flex items-start justify-between border-b-2 border-black pb-2">
+              <div>
+                <div class="font-mono-swiss text-xs font-bold uppercase tracking-wider opacity-60">WRAPPED SUMMARY</div>
+                <div class="font-display text-2xl uppercase">${D.user.toUpperCase()} ${D.yearShort}</div>
+              </div>
+              <div class="text-right font-mono-swiss text-xs font-black">
+                <div>${S.tokensNumber} ${S.tokensUnit} TKN</div>
+                <div class="text-[#E11D48]">${fmt(S.totalSteps)} STEPS</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <div class="font-mono-swiss font-black uppercase opacity-50 mb-1">TOP PROJECTS</div>
+                <div class="space-y-0.5 font-bold">
+                  ${(D.topProjects || []).slice(0,5).map((p, i) => `<div class="truncate">${i+1}. ${p.n}</div>`).join("")}
+                </div>
+              </div>
+              <div>
+                <div class="font-mono-swiss font-black uppercase opacity-50 mb-1">TOP STATS</div>
+                <div class="space-y-0.5 font-bold">
+                  <div class="truncate">🤖 ${D.models[0]?.n || 'Gemini'}</div>
+                  <div class="truncate">⌨️ ${D.topTools[0]?.n || 'cmd'} ${fmt(D.topTools[0]?.c || 0)}x</div>
+                  <div>⏰ Jam ${String(D.peakHour).padStart(2,'0')}:00 ${D.tzLabel}</div>
+                  <div>📅 Raja ${D.peakDay}</div>
+                  <div>😂 ${S.laughs}x wkwk / ${S.polite}x sopan</div>
+                </div>
+              </div>
+            </div>
+            <div class="pt-2 border-t-2 border-dashed border-black/30 flex items-center justify-between font-mono-swiss text-xs font-black">
+              <span class="truncate pr-2">${D.archetype.title}</span>
+              <span class="px-2 py-0.5 rounded bg-black text-[#CCFF00] shrink-0">VERIFIED</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-0.5 pointer-events-auto relative z-30 k-slam k-d3">
+            <button type="button" onclick="exportCurrentPng(event)"
+              class="py-2.5 rounded-xl bg-[#CCFF00] text-black font-display text-sm uppercase cursor-pointer hover:opacity-90 transition">
+              📷 PNG
+            </button>
+            <button type="button" onclick="exportFullVideo(event)"
+              class="py-2.5 rounded-xl bg-[#FF4D8D] text-white font-display text-sm uppercase cursor-pointer hover:opacity-90 transition">
+              🎬 VIDEO
+            </button>
+            <button type="button" onclick="copyWrappedText(event)"
+              class="py-2.5 rounded-xl bg-white/15 border border-white/25 text-white font-display text-sm uppercase cursor-pointer hover:bg-white/25 transition">
+              📋 TEKS
+            </button>
+          </div>
+        </div>
+      `
+    ];
+
+    // =========================================================================
+    // 1080×1920 HD CANVAS 2D EXPORT ENGINE (PNG PHOTO + WEBM VIDEO REEL)
+    // =========================================================================
+    function easeOutCubic(t) { return 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3); }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawWrappedText(ctx, text, x, y, maxW, lineH, align = "left") {
+      ctx.textAlign = align;
+      const words = String(text || "").split(/\s+/);
+      let line = "";
+      let cy = y;
+      for (let i = 0; i < words.length; i++) {
+        const test = line ? line + " " + words[i] : words[i];
+        if (ctx.measureText(test).width > maxW && line) {
+          ctx.fillText(line, x, cy);
+          line = words[i];
+          cy += lineH;
+        } else {
+          line = test;
+        }
+      }
+      if (line) { ctx.fillText(line, x, cy); cy += lineH; }
+      return cy;
+    }
+
+    function drawAntigravityLogo(ctx, cx, cy, size, color) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      const s = size / 32;
+      ctx.scale(s, s);
+      ctx.translate(-16, -16);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(16, 4);
+      ctx.lineTo(27, 26);
+      ctx.lineTo(21.2, 26);
+      ctx.lineTo(16, 15.2);
+      ctx.lineTo(10.8, 26);
+      ctx.lineTo(5, 26);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.save();
+      ctx.translate(16, 20.5);
+      ctx.rotate(-14 * Math.PI / 180);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 12, 4, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function renderCanvasFrame(ctx, slideIdx, tNorm) {
+      const W = 1080, H = 1920;
+      const th = SLIDE_THEMES[slideIdx];
+      const e1 = easeOutCubic(tNorm * 3.2);
+      const e2 = easeOutCubic((tNorm - 0.08) * 3.0);
+      const e3 = easeOutCubic((tNorm - 0.16) * 2.8);
+
+      // 1. Base Gradient
+      const grad = ctx.createLinearGradient(0, 0, W * 0.8, H);
+      grad.addColorStop(0, th.g1);
+      grad.addColorStop(1, th.g2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Animated Smooth Mesh Blobs
+      const driftX = Math.sin(tNorm * Math.PI * 2) * 55;
+      const driftY = Math.cos(tNorm * Math.PI * 2) * 45;
+      const drawBlob = (x, y, r, color, alpha) => {
+        const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+        rg.addColorStop(0, color);
+        rg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      };
+      drawBlob(W - 120 + driftX, 260 + driftY, 560, th.b1, 0.42);
+      drawBlob(140 - driftX, H - 280 - driftY, 540, th.b2, 0.38);
+      drawBlob(W / 2, H / 2 + driftY * 0.5, 420, th.b3, 0.22);
+
+      // 3. Swiss Grid
+      ctx.save();
+      ctx.strokeStyle = th.darkGrid ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.06)";
+      ctx.lineWidth = 2;
+      for (let gx = 0; gx < W; gx += 90) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+      for (let gy = 0; gy < H; gy += 90) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+      ctx.restore();
+
+      // 4. Spinning Geometric Swiss Accent
+      ctx.save();
+      ctx.translate(W - 110, 360);
+      ctx.rotate(tNorm * Math.PI * 0.8);
+      ctx.strokeStyle = th.darkGrid ? "rgba(0,0,0,0.18)" : "rgba(255,255,255,0.2)";
+      ctx.lineWidth = 5;
+      ctx.setLineDash([18, 14]);
+      ctx.beginPath(); ctx.arc(0, 0, 170, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(0, 0, 95, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      // 5. Top IG Story Progress Bars
+      const padX = 56;
+      const barGap = 12;
+      const barW = (W - padX * 2 - barGap * 9) / 10;
+      for (let i = 0; i < 10; i++) {
+        const bx = padX + i * (barW + barGap);
+        ctx.fillStyle = th.darkGrid ? "rgba(0,0,0,0.18)" : "rgba(255,255,255,0.22)";
+        roundRectPath(ctx, bx, 64, barW, 8, 4); ctx.fill();
+        const fillW = i < slideIdx ? barW : (i === slideIdx ? barW * Math.max(0.08, tNorm) : 0);
+        if (fillW > 0) {
+          ctx.fillStyle = th.ink;
+          roundRectPath(ctx, bx, 64, fillW, 8, 4); ctx.fill();
+        }
+      }
+
+      // Top Profile Handle
+      ctx.fillStyle = th.b1;
+      ctx.beginPath(); ctx.arc(padX + 34, 134, 32, 0, Math.PI * 2); ctx.fill();
+      drawAntigravityLogo(ctx, padX + 34, 134, 38, "#000000");
+
+      ctx.fillStyle = th.ink;
+      ctx.textAlign = "left";
+      ctx.font = "800 30px 'Segoe UI', system-ui, sans-serif";
+      ctx.fillText(`${D.handle}  ${D.year}`, padX + 86, 128);
+      ctx.globalAlpha = 0.7;
+      ctx.font = "600 24px 'Consolas', monospace";
+      ctx.fillText(th.sublabel, padX + 86, 160);
+      ctx.globalAlpha = 1;
+
+      // 6. Slide Body Content
+      const contentX = 76;
+      const contentW = W - 152;
+      const slideYOff = (1 - e1) * 70;
+      ctx.save();
+      ctx.translate(0, slideYOff);
+      ctx.globalAlpha = Math.max(0.05, e1);
+
+      const dispFont = (sz) => `900 ${sz}px 'Bahnschrift', 'Arial Black', 'Impact', sans-serif`;
+      const monoFont = (sz) => `700 ${sz}px 'Cascadia Code', 'Consolas', monospace`;
+      const bodyFont = (sz) => `600 ${sz}px 'Segoe UI', system-ui, sans-serif`;
+      const italFont = (sz) => `italic 400 ${sz}px 'Georgia', serif`;
+
+      if (slideIdx === 0) {
+        // Marquee band
+        ctx.fillStyle = "rgba(255,255,255,0.08)";
+        ctx.fillRect(0, 340, W, 64);
+        ctx.fillStyle = "#CCFF00";
+        ctx.font = monoFont(26);
+        ctx.fillText(`★ ANTIGRAVITY WRAPPED ${D.yearShort}   ★ ${D.user.toUpperCase()} EDITION   ★ 100% LOKAL`, 40 - tNorm * 140, 382);
+
+        // Pill
+        ctx.fillStyle = "#CCFF00";
+        roundRectPath(ctx, contentX, 470, 330, 56, 28); ctx.fill();
+        ctx.fillStyle = "#000000";
+        ctx.font = monoFont(26);
+        ctx.fillText(`ISSUE NO. 01 // ${D.year}`, contentX + 28, 507);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = dispFont(136);
+        ctx.fillText(`${D.user.toUpperCase()},`, contentX, 680);
+        ctx.fillStyle = "#CCFF00";
+        ctx.font = italFont(122);
+        ctx.fillText("jujur", contentX, 815);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = dispFont(136);
+        ctx.fillText("DEH.", contentX + 275, 815);
+
+        ctx.fillStyle = "rgba(255,255,255,0.88)";
+        ctx.font = bodyFont(38);
+        drawWrappedText(ctx, "Tahun ini kamu tuh beneran ngoding... apa cuma nyuruh Antigravity jadi kuli panggul digital?", contentX, 920, contentW, 54);
+
+        // Stamp box
+        ctx.strokeStyle = "#CCFF00";
+        ctx.lineWidth = 6;
+        ctx.fillStyle = "rgba(0,0,0,0.45)";
+        roundRectPath(ctx, contentX, 1140, 680, 160, 32); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#CCFF00";
+        ctx.font = monoFont(28);
+        ctx.fillText(`${S.activeDays} HARI AKTIF`, contentX + 40, 1200);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = dispFont(58);
+        ctx.fillText(`${S.totalConvs} SESI • ${S.longestStreak} HR STREAK`, contentX + 40, 1268);
+      }
+      else if (slideIdx === 1) {
+        ctx.fillStyle = "#FF8FB8";
+        ctx.font = monoFont(30);
+        ctx.fillText("01 // TOTAL TOKEN DIBAKAR", contentX, 460);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = dispFont(170);
+        ctx.fillText(`${S.tokensNumber}${S.tokensUnit}`, contentX, 645);
+
+        ctx.fillStyle = "#38BDF8";
+        ctx.font = italFont(62);
+        ctx.fillText("tokens processed. gila sih.", contentX, 730);
+
+        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        ctx.font = bodyFont(38);
+        drawWrappedText(ctx, `Setara baca ${fmt(S.novelsEq)} novel tebal nonstop. Kamu ngetik cuma ${fmt(S.userMsgs)} prompt, tapi AI-nya kerja rodi sampai ${fmt(S.totalSteps)} steps & ${fmt(S.totalToolCalls)} tool calls.`, contentX, 845, contentW, 54);
+
+        ctx.fillStyle = "rgba(255,255,255,0.12)";
+        roundRectPath(ctx, contentX, 1140, contentW, 250, 36); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        ctx.font = monoFont(28);
+        ctx.fillText("RASIO MANDOR-KULI", contentX + 44, 1210);
+        ctx.fillStyle = "#FACC15";
+        ctx.font = dispFont(74);
+        ctx.textAlign = "right";
+        ctx.fillText(`1 : ${S.ratio}`, contentX + contentW - 44, 1225);
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = bodyFont(32);
+        drawWrappedText(ctx, `Tiap 1 chat kamu kirim, Antigravity lari ${S.ratio} langkah + spawn ${S.subConvs} subagent. Bos besar tinggal nyeruput es teh.`, contentX + 44, 1285, contentW - 88, 44);
+      }
+      else if (slideIdx === 2) {
+        ctx.fillStyle = "#111111";
+        roundRectPath(ctx, contentX, 370, 300, 52, 12); ctx.fill();
+        ctx.fillStyle = "#FDE68A";
+        ctx.font = monoFont(26);
+        ctx.fillText("TOP 5 PROJECTS", contentX + 26, 405);
+
+        ctx.fillStyle = "#111111";
+        ctx.font = dispFont(94);
+        ctx.fillText("YANG PALING BIKIN", contentX, 530);
+        ctx.fillStyle = "#FF3B30";
+        ctx.font = italFont(94);
+        ctx.fillText("pusing", contentX, 625);
+
+        const max = Math.max(1, ...(D.topProjects || []).map(p => p.s));
+        const cols = ["#FF3B30", "#111111", "#2563EB", "#7C3AED", "#059669"];
+        (D.topProjects || []).slice(0, 5).forEach((p, i) => {
+          const y = 735 + i * 135;
+          ctx.fillStyle = "#111111";
+          ctx.font = dispFont(48);
+          ctx.textAlign = "left";
+          ctx.fillText(`0${i+1}  ${p.n.toUpperCase()}`, contentX, y);
+          ctx.font = monoFont(30);
+          ctx.textAlign = "right";
+          ctx.fillText(fmt(p.s), contentX + contentW, y);
+          ctx.textAlign = "left";
+          ctx.fillStyle = "rgba(0,0,0,0.12)";
+          roundRectPath(ctx, contentX, y + 22, contentW, 26, 13); ctx.fill();
+          ctx.fillStyle = cols[i % cols.length];
+          roundRectPath(ctx, contentX, y + 22, Math.max(30, contentW * (p.s / max) * e2), 26, 13); ctx.fill();
+        });
+
+        ctx.fillStyle = "#111111";
+        roundRectPath(ctx, contentX, 1440, contentW, 140, 30); ctx.fill();
+        ctx.fillStyle = "#FDE68A";
+        ctx.font = bodyFont(30);
+        drawWrappedText(ctx, `Juara #1: ${D.topProjects[0]?.n || '-'} (${fmt(D.topProjects[0]?.s || 0)} steps) — paling sering bikin kamu manggil AI wkwk.`, contentX + 36, 1495, contentW - 72, 42);
+      }
+      else if (slideIdx === 3) {
+        ctx.fillStyle = "#FDBA74";
+        ctx.font = monoFont(30);
+        ctx.fillText(`03 // CATCHPHRASE ${D.year}`, contentX, 460);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = dispFont(112);
+        const cy = drawWrappedText(ctx, D.mantra, contentX, 590, contentW, 118);
+
+        ctx.fillStyle = "rgba(255,255,255,0.88)";
+        ctx.font = bodyFont(38);
+        drawWrappedText(ctx, D.mantraSub, contentX, cy + 30, contentW, 54);
+
+        (D.topSessions || []).slice(0, 2).forEach((ts, i) => {
+          const y = 1140 + i * 175;
+          ctx.fillStyle = "rgba(255,255,255,0.12)";
+          roundRectPath(ctx, contentX, y, contentW, 145, 32); ctx.fill();
+          ctx.fillStyle = i === 0 ? "#FDBA74" : "#FDA4AF";
+          ctx.font = monoFont(26);
+          ctx.fillText((i===0 ? "REKOR #1 — " : "REKOR #2 — ") + ts.title.slice(0, 28), contentX + 36, y + 58);
+          ctx.fillStyle = "rgba(255,255,255,0.75)";
+          ctx.font = bodyFont(28);
+          ctx.fillText(ts.date, contentX + 36, y + 106);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = dispFont(60);
+          ctx.textAlign = "right";
+          ctx.fillText(fmt(ts.steps), contentX + contentW - 36, y + 92);
+          ctx.textAlign = "left";
+        });
+      }
+      else if (slideIdx === 4) {
+        ctx.fillStyle = "#34D399";
+        ctx.font = monoFont(30);
+        ctx.fillText("04 // BIOLOGICAL CLOCK", contentX, 430);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = dispFont(106);
+        ctx.fillText(`JAM ${String(D.peakHour).padStart(2,'0')}:00 ${D.tzLabel}`, contentX, 550);
+        ctx.fillStyle = "#A7F3D0";
+        ctx.font = italFont(72);
+        ctx.fillText("mode turbo aktif", contentX, 640);
+
+        // 24h bar chart
+        ctx.fillStyle = "rgba(0,0,0,0.32)";
+        roundRectPath(ctx, contentX, 720, contentW, 430, 36); ctx.fill();
+        const maxH = Math.max(1, ...(D.hours || [1]));
+        const bw = (contentW - 88) / 24;
+        (D.hours || []).forEach((v, h) => {
+          const bh = v === 0 ? 14 : Math.max(24, (v / maxH) * 280 * e2);
+          ctx.fillStyle = v === 0 ? "rgba(255,255,255,0.18)" : (Math.abs(h - D.peakHour) <= 1 ? "#34D399" : (h >= 22 ? "#FACC15" : "rgba(255,255,255,0.65)"));
+          roundRectPath(ctx, contentX + 44 + h * bw, 1055 - bh, bw - 6, bh, 4); ctx.fill();
+        });
+        ctx.fillStyle = "rgba(255,255,255,0.65)";
+        ctx.font = monoFont(24);
+        ctx.fillText(`00          06          ${String(D.peakHour).padStart(2,'0')}★          18          22☾`, contentX + 44, 1110);
+
+        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        ctx.font = bodyFont(36);
+        const sleepLine = D.sleepPrompts === 0
+          ? "RESPECT: Jam 01–06 pagi = 0 prompt! Langka banget anak IT yang masih inget tidur."
+          : `MODE KALONG: ${D.sleepPrompts} prompt dikirim jam 01–06 pagi. Tolong tidur bang!`;
+        drawWrappedText(ctx, `Puncak gacor di jam ${String(D.peakHour).padStart(2,'0')}:00 ${D.tzLabel} (${D.peakHourCount} prompt). ${sleepLine}`, contentX, 1240, contentW, 52);
+      }
+      else if (slideIdx === 5) {
+        ctx.fillStyle = "#FDE047";
+        ctx.font = monoFont(30);
+        ctx.fillText("05 // HARI KERAMAT", contentX, 430);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = dispFont(112);
+        ctx.fillText(`${D.peakDay} = ${D.peakDayCount}`, contentX, 555);
+        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        ctx.font = italFont(78);
+        ctx.fillText(`${D.quietDay.toLowerCase()} cuma ${D.quietDayCount}.`, contentX, 650);
+
+        ctx.fillStyle = "rgba(0,0,0,0.28)";
+        roundRectPath(ctx, contentX, 740, contentW, 460, 36); ctx.fill();
+        const maxD = Math.max(1, ...(D.weekdays || []).map(w => w.v));
+        const colW = (contentW - 96) / 7;
+        (D.weekdays || []).forEach((w, i) => {
+          const cx = contentX + 48 + i * colW;
+          const bh = Math.max(24, (w.v / maxD) * 260 * e2);
+          const isP = w.v === maxD;
+          ctx.fillStyle = isP ? "#FDE047" : "rgba(255,255,255,0.3)";
+          roundRectPath(ctx, cx + 10, 1085 - bh, colW - 20, bh, 12); ctx.fill();
+          ctx.fillStyle = isP ? "#FDE047" : "#FFFFFF";
+          ctx.textAlign = "center";
+          ctx.font = monoFont(26);
+          ctx.fillText(String(w.v), cx + colW / 2, 1065 - bh);
+          ctx.fillText(w.d, cx + colW / 2, 1140);
+        });
+        ctx.textAlign = "left";
+
+        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        ctx.font = bodyFont(36);
+        drawWrappedText(ctx, `${D.peakDayPct}% aktivitasmu numpuk di hari ${D.peakDay}. Hari ${D.quietDay} cuma ${D.quietDayCount} prompt — work-life balance valid banget!`, contentX, 1290, contentW, 52);
+      }
+      else if (slideIdx === 6) {
+        const topTool = D.topTools[0] || { n: "run_command", c: 0 };
+        const topModel = D.models[0] || { n: "Gemini 4 Neon", p: 100 };
+
+        ctx.fillStyle = "#22D3EE";
+        ctx.font = monoFont(30);
+        ctx.fillText("06 // SENJATA UTAMA", contentX, 430);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = dispFont(102);
+        ctx.fillText("ALERGI NGETIK", contentX, 550);
+        ctx.fillStyle = "#22D3EE";
+        ctx.fillText("TERMINAL SENDIRI?", contentX, 650);
+
+        ctx.fillStyle = "rgba(255,255,255,0.1)";
+        roundRectPath(ctx, contentX, 740, contentW, 210, 32); ctx.fill();
+        ctx.fillStyle = "#CCFF00";
+        ctx.font = monoFont(32);
+        ctx.fillText(`#1 ${topTool.n}`, contentX + 40, 815);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = dispFont(74);
+        ctx.textAlign = "right";
+        ctx.fillText(`${fmt(topTool.c)}x`, contentX + contentW - 40, 825);
+        ctx.textAlign = "left";
+        ctx.fillStyle = "rgba(255,255,255,0.78)";
+        ctx.font = bodyFont(28);
+        drawWrappedText(ctx, D.topTools.slice(1,4).map(t => `${t.n} (${fmt(t.c)}x)`).join(" • "), contentX + 40, 885, contentW - 80, 40);
+
+        // AI Squad
+        ctx.fillStyle = "rgba(255,255,255,0.1)";
+        roundRectPath(ctx, contentX, 990, contentW, 260, 32); ctx.fill();
+        ctx.fillStyle = "#CCFF00";
+        ctx.font = monoFont(28);
+        ctx.fillText(`AI SQUAD CARRY: ${topModel.n} (${topModel.p}%)`, contentX + 40, 1060);
+
+        let sx = contentX + 40;
+        const barTotalW = contentW - 80;
+        D.models.forEach((m) => {
+          const mw = barTotalW * (m.p / 100) * e2;
+          ctx.fillStyle = m.c;
+          ctx.fillRect(sx, 1095, mw, 44);
+          sx += mw;
+        });
+
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.font = bodyFont(26);
+        ctx.fillText(D.models.slice(0,4).map(m => `${m.n} ${m.p}%`).join("  •  "), contentX + 40, 1195);
+
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.font = bodyFont(34);
+        drawWrappedText(ctx, `${topModel.p}% hidupmu di-carry ${topModel.n}. Setia banget bang, gak kayak yang itu tuh.`, contentX, 1340, contentW, 48);
+      }
+      else if (slideIdx === 7) {
+        ctx.fillStyle = "#FDE047";
+        ctx.font = monoFont(30);
+        ctx.fillText("07 // VIBE CHECK", contentX, 430);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = dispFont(102);
+        ctx.fillText("ANAK PALING SOPAN", contentX, 550);
+        ctx.fillStyle = "#FDE047";
+        ctx.font = italFont(84);
+        ctx.fillText("di server ai", contentX, 645);
+
+        // 2 stat boxes
+        const boxW = (contentW - 32) / 2;
+        ctx.fillStyle = "rgba(0,0,0,0.28)";
+        roundRectPath(ctx, contentX, 720, boxW, 240, 32); ctx.fill();
+        roundRectPath(ctx, contentX + boxW + 32, 720, boxW, 240, 32); ctx.fill();
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#FDE047";
+        ctx.font = dispFont(92);
+        ctx.fillText(`${S.laughs}x`, contentX + boxW / 2, 835);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = monoFont(28);
+        ctx.fillText("wkwk / hehe", contentX + boxW / 2, 895);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = dispFont(92);
+        ctx.fillText(`${S.polite}x`, contentX + boxW + 32 + boxW / 2, 835);
+        ctx.font = monoFont(28);
+        ctx.fillText("tolong / dong", contentX + boxW + 32 + boxW / 2, 895);
+        ctx.textAlign = "left";
+
+        ctx.fillStyle = "rgba(0,0,0,0.32)";
+        roundRectPath(ctx, contentX, 1010, contentW, 420, 32); ctx.fill();
+        ctx.fillStyle = "#FDE047";
+        ctx.font = monoFont(28);
+        ctx.fillText(`REQUEST PALING RANDOM ${D.year}:`, contentX + 40, 1075);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = bodyFont(30);
+        (D.funPrompts || []).slice(0, 3).forEach((fp, i) => {
+          const cleanFp = fp.replace(/<[^>]+>/g, "");
+          drawWrappedText(ctx, cleanFp, contentX + 40, 1140 + i * 92, contentW - 80, 40);
+        });
+      }
+      else if (slideIdx === 8) {
+        // Center Archetype Badge
+        ctx.fillStyle = "#CCFF00";
+        roundRectPath(ctx, W/2 - 90, 430, 180, 180, 48); ctx.fill();
+        drawAntigravityLogo(ctx, W/2, 520, 108, "#000000");
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#CCFF00";
+        ctx.font = monoFont(30);
+        ctx.fillText(`YOUR ${D.year} ARCHETYPE`, W/2, 700);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = dispFont(92);
+        const cy = drawWrappedText(ctx, D.archetype.title, W/2, 810, contentW, 100, "center");
+
+        ctx.fillStyle = "rgba(255,255,255,0.88)";
+        ctx.font = bodyFont(36);
+        drawWrappedText(ctx, D.archetype.desc, W/2, cy + 45, contentW - 40, 52, "center");
+
+        ctx.fillStyle = "#CCFF00";
+        ctx.font = monoFont(30);
+        ctx.fillText((D.archetype.tags || []).join("   "), W/2, 1360);
+        ctx.textAlign = "left";
+      }
+      else if (slideIdx === 9) {
+        // Marquee
+        ctx.fillStyle = "#CCFF00";
+        ctx.fillRect(0, 320, W, 62);
+        ctx.fillStyle = "#000000";
+        ctx.font = monoFont(26);
+        ctx.fillText(`ANTIGRAVITY WRAPPED ${D.year}  ●  ${D.user.toUpperCase()}  ●  ${S.tokensNumber}${S.tokensUnit} TOKENS`, 40, 360);
+
+        // White Swiss Poster Receipt
+        ctx.fillStyle = "#FFFFFF";
+        roundRectPath(ctx, contentX, 440, contentW, 1020, 40); ctx.fill();
+
+        ctx.fillStyle = "#000000";
+        ctx.font = monoFont(26);
+        ctx.fillText("WRAPPED SUMMARY", contentX + 52, 515);
+        ctx.font = dispFont(76);
+        ctx.fillText(`${D.user.toUpperCase()} ${D.yearShort}`, contentX + 52, 595);
+
+        ctx.textAlign = "right";
+        ctx.font = monoFont(32);
+        ctx.fillText(`${S.tokensNumber} ${S.tokensUnit} TKN`, contentX + contentW - 52, 535);
+        ctx.fillStyle = "#E11D48";
+        ctx.fillText(`${fmt(S.totalSteps)} STEPS`, contentX + contentW - 52, 585);
+        ctx.textAlign = "left";
+
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(contentX + 52, 635, contentW - 104, 5);
+
+        // Two columns
+        const midX = contentX + contentW / 2 + 12;
+        ctx.globalAlpha = 0.55;
+        ctx.font = monoFont(26);
+        ctx.fillText("TOP PROJECTS", contentX + 52, 705);
+        ctx.fillText("TOP STATS", midX, 705);
+        ctx.globalAlpha = 1;
+
+        ctx.font = bodyFont(34);
+        (D.topProjects || []).slice(0, 5).forEach((p, i) => {
+          ctx.fillText(`${i+1}. ${p.n.slice(0, 16)}`, contentX + 52, 770 + i * 68);
+        });
+
+        const statLines = [
+          `Model: ${(D.models[0]?.n || 'Gemini').slice(0,15)}`,
+          `Tool: ${(D.topTools[0]?.n || 'cmd').slice(0,12)}`,
+          `Peak: ${String(D.peakHour).padStart(2,'0')}:00 ${D.tzLabel}`,
+          `Hari: Raja ${D.peakDay}`,
+          `Vibe: ${S.laughs}x wkwk`
+        ];
+        statLines.forEach((st, i) => {
+          ctx.fillText(st, midX, 770 + i * 68);
+        });
+
+        ctx.setLineDash([12, 10]);
+        ctx.strokeStyle = "rgba(0,0,0,0.35)";
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(contentX + 52, 1180); ctx.lineTo(contentX + contentW - 52, 1180); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#000000";
+        ctx.font = dispFont(44);
+        ctx.fillText(D.archetype.title.slice(0, 26), contentX + 52, 1265);
+        ctx.fillStyle = "#000000";
+        roundRectPath(ctx, contentX + 52, 1315, 220, 54, 14); ctx.fill();
+        ctx.fillStyle = "#CCFF00";
+        ctx.font = monoFont(26);
+        ctx.fillText("VERIFIED '26", contentX + 74, 1351);
+      }
+
+      ctx.restore();
+
+      // 7. OFFICIAL ANTIGRAVITY WRAPPED WATERMARK (BOTTOM CORNER ON EVERY EXPORTED FRAME)
+      const wmW = 470, wmH = 74;
+      const wmX = padX, wmY = H - 132;
+      ctx.fillStyle = th.darkGrid ? "rgba(0,0,0,0.82)" : "rgba(0,0,0,0.45)";
+      roundRectPath(ctx, wmX, wmY, wmW, wmH, 37); ctx.fill();
+      ctx.strokeStyle = th.darkGrid ? "rgba(0,0,0,0.2)" : "rgba(255,255,255,0.25)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      drawAntigravityLogo(ctx, wmX + 42, wmY + wmH / 2, 36, "#CCFF00");
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "left";
+      ctx.font = monoFont(24);
+      ctx.fillText(`ANTIGRAVITY • WRAPPED ${D.yearShort}`, wmX + 74, wmY + 45);
+    }
+
+    function exportCurrentPng(e) {
+      if (e) e.stopPropagation();
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext("2d");
+      renderCanvasFrame(ctx, idx, 0.85);
+      const a = document.createElement("a");
+      a.download = `antigravity-wrapped-${D.year}-slide-${String(idx+1).padStart(2,'0')}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+      showToast(`✓ Foto Slide ${idx+1} (1080×1920) terunduh!`);
+    }
+
+    let cancelVideoFlag = false;
+    async function exportFullVideo(e) {
+      if (e) e.stopPropagation();
+      if (typeof MediaRecorder === "undefined") {
+        showToast("Browser tidak mendukung MediaRecorder.");
+        return;
+      }
+
+      const overlay = document.getElementById("renderOverlay");
+      const statusEl = document.getElementById("renderStatus");
+      const barEl = document.getElementById("renderBar");
+      overlay.classList.remove("hidden");
+      cancelVideoFlag = false;
+      const wasPaused = isPaused;
+      isPaused = true;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext("2d");
+
+      const mimeCandidates = [
+        "video/webm;codecs=vp9",
+        "video/webm;codecs=vp8",
+        "video/webm"
+      ];
+      const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || "";
+
+      const stream = canvas.captureStream(30);
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType, videoBitsPerSecond: 5500000 } : undefined);
+      const chunks = [];
+      recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+
+      const donePromise = new Promise((resolve) => { recorder.onstop = resolve; });
+      recorder.start();
+
+      const FPS = 30;
+      const SEC_PER_SLIDE = 2.6;
+      const FRAMES_PER_SLIDE = Math.round(FPS * SEC_PER_SLIDE);
+      const TOTAL_FRAMES = SLIDE_THEMES.length * FRAMES_PER_SLIDE;
+      let frameDone = 0;
+
+      for (let s = 0; s < SLIDE_THEMES.length; s++) {
+        if (cancelVideoFlag) break;
+        for (let f = 0; f < FRAMES_PER_SLIDE; f++) {
+          if (cancelVideoFlag) break;
+          renderCanvasFrame(ctx, s, f / (FRAMES_PER_SLIDE - 1));
+          frameDone++;
+          if (f % 4 === 0) {
+            const pct = Math.round((frameDone / TOTAL_FRAMES) * 100);
+            barEl.style.width = `${pct}%`;
+            statusEl.textContent = `Merender Slide ${s+1}/10 (${pct}%)...`;
+            await new Promise(r => setTimeout(r, 16));
+          } else {
+            await new Promise(r => setTimeout(r, 16));
+          }
+        }
+      }
+
+      recorder.stop();
+      await donePromise;
+      overlay.classList.add("hidden");
+      isPaused = wasPaused;
+      lastTick = performance.now();
+
+      if (!cancelVideoFlag && chunks.length > 0) {
+        const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `antigravity-wrapped-${D.year}-${D.user.toLowerCase().replace(/[^a-z0-9]/g,'')}.webm`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        showToast("🎬 Video Reel 1080×1920 terunduh!");
+      } else if (cancelVideoFlag) {
+        showToast("Render video dibatalkan.");
+      }
+    }
+
+    // =========================================================================
+    // STORY PLAYER ENGINE
+    // =========================================================================
+    let idx = 0;
+    let isPaused = false;
+    let progress = 0;
+    let lastTick = performance.now();
+    let holdTimer = null;
+    let isHolding = false;
+    let touchStartX = 0, touchStartY = 0;
+
+    const bgLayer = document.getElementById("bgLayer");
+    const blob1 = document.getElementById("blob1");
+    const blob2 = document.getElementById("blob2");
+    const blob3 = document.getElementById("blob3");
+    const gridLayer = document.getElementById("gridLayer");
+    const shapesLayer = document.getElementById("shapesLayer");
+    const progressRow = document.getElementById("progressRow");
+    const slideStage = document.getElementById("slideStage");
+    const slideSublabel = document.getElementById("slideSublabel");
+    const avatarBadge = document.getElementById("avatarBadge");
+    const chromeTop = document.getElementById("storyChromeTop");
+    const chromeBottom = document.getElementById("storyChromeBottom");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const tapZone = document.getElementById("tapZone");
+    const storyShell = document.getElementById("storyShell");
+
+    document.getElementById("handleText").textContent = D.handle;
+    document.getElementById("yearBadge").textContent = D.year;
+    document.getElementById("wmText").textContent = `ANTIGRAVITY • WRAPPED ${D.yearShort}`;
+
+    function buildProgressBars() {
+      progressRow.innerHTML = SLIDE_THEMES.map((_, i) => `
+        <div class="h-[3px] rounded-full bg-current opacity-25 overflow-hidden relative">
+          <div id="pbar-${i}" class="absolute inset-y-0 left-0 bg-current rounded-full" style="width:0%"></div>
+        </div>
+      `).join("");
+    }
+
+    function syncProgressBars() {
+      for (let i = 0; i < SLIDE_THEMES.length; i++) {
+        const el = document.getElementById(`pbar-${i}`);
+        if (!el) continue;
+        if (i < idx) el.style.width = "100%";
+        else if (i > idx) el.style.width = "0%";
+        else el.style.width = `${Math.min(100, progress * 100)}%`;
+      }
+    }
+
+    function renderSlide(newIdx) {
+      idx = Math.max(0, Math.min(SLIDE_THEMES.length - 1, newIdx));
+      progress = 0;
+      lastTick = performance.now();
+
+      const th = SLIDE_THEMES[idx];
+      bgLayer.style.background = th.bg;
+      blob1.style.background = th.b1;
+      blob2.style.background = th.b2;
+      blob3.style.background = th.b3;
+
+      storyShell.style.color = th.ink;
+      gridLayer.className = `absolute inset-0 ${th.darkGrid ? 'swiss-grid-dark' : 'swiss-grid'}`;
+      shapesLayer.innerHTML = shapesSVG(th.shape, th.darkGrid ? "rgba(0,0,0,0.22)" : "rgba(255,255,255,0.22)");
+
+      avatarBadge.style.background = th.b1;
+      avatarBadge.style.color = "#000000";
+
+      slideSublabel.textContent = th.sublabel;
+      slideStage.innerHTML = SLIDE_RENDERERS[idx]();
+      syncProgressBars();
+    }
+
+    function next() { renderSlide(idx < SLIDE_THEMES.length - 1 ? idx + 1 : 0); }
+    function prev() { renderSlide(idx > 0 ? idx - 1 : 0); }
+
+    function togglePause() {
+      isPaused = !isPaused;
+      pauseBtn.textContent = isPaused ? "▶" : "❚❚";
+      lastTick = performance.now();
+    }
+
+    function restartWrapped(e) {
+      if (e) e.stopPropagation();
+      isPaused = false;
+      pauseBtn.textContent = "❚❚";
+      renderSlide(0);
+    }
+
+    function copyWrappedText(e) {
+      if (e) e.stopPropagation();
+      const txt = [
+        `🔥 ANTIGRAVITY WRAPPED ${D.yearShort} — ${D.user.toUpperCase()}`,
+        "━━━━━━━━━━━━━━━━━━━━━",
+        `🧠 ${S.tokensNumber}${S.tokensUnit} Token | ${fmt(S.totalSteps)} Steps | ${S.totalConvs} Sesi`,
+        `⚡ Rasio Mandor-Kuli: 1 prompt = ${S.ratio} steps agent`,
+        `🏆 Top Projects: ${(D.topProjects||[]).slice(0,4).map(p=>p.n).join(" • ")}`,
+        `⏰ Jam Gacor: ${String(D.peakHour).padStart(2,'0')}:00 ${D.tzLabel} • Raja ${D.peakDay} (${D.peakDayCount} prompt)`,
+        `🤖 AI Carry: ${D.models[0]?.n || 'Gemini'} (${D.models[0]?.p || 0}%) • Top Tool: ${D.topTools[0]?.n || 'cmd'} (${fmt(D.topTools[0]?.c || 0)}x)`,
+        `😂 Vibe: ${S.laughs}x wkwk • ${S.polite}x sopan`,
+        `🎖️ Archetype: ${D.archetype.title}`
+      ].join("\n");
+      navigator.clipboard?.writeText(txt).then(() => showToast("✓ Teks Wrapped disalin! Gass share!"));
+    }
+
+    function tick(now) {
+      const dt = now - lastTick;
+      lastTick = now;
+      if (!isPaused && !isHolding) {
+        if (idx === SLIDE_THEMES.length - 1 && progress >= 1) {
+          progress = 1;
+        } else {
+          progress += dt / SLIDE_DURATION;
+          if (progress >= 1) {
+            if (idx < SLIDE_THEMES.length - 1) renderSlide(idx + 1);
+            else progress = 1;
+          }
+        }
+        syncProgressBars();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    tapZone.addEventListener("pointerdown", (e) => {
+      touchStartX = e.clientX;
+      touchStartY = e.clientY;
+      isHolding = false;
+      holdTimer = setTimeout(() => {
+        isHolding = true;
+        chromeTop.classList.add("paused-chrome");
+        chromeBottom.classList.add("paused-chrome");
+      }, 200);
+    });
+
+    tapZone.addEventListener("pointerup", (e) => {
+      clearTimeout(holdTimer);
+      chromeTop.classList.remove("paused-chrome");
+      chromeBottom.classList.remove("paused-chrome");
+      if (isHolding) { isHolding = false; lastTick = performance.now(); return; }
+      const dx = e.clientX - touchStartX;
+      const dy = e.clientY - touchStartY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) next(); else prev();
+        return;
+      }
+      const rect = storyShell.getBoundingClientRect();
+      if ((e.clientX - rect.left) / rect.width < 0.32) prev(); else next();
+    });
+
+    tapZone.addEventListener("pointercancel", () => {
+      clearTimeout(holdTimer);
+      isHolding = false;
+      chromeTop.classList.remove("paused-chrome");
+      chromeBottom.classList.remove("paused-chrome");
+    });
+
+    pauseBtn.addEventListener("click", (e) => { e.stopPropagation(); togglePause(); });
+    restartBtn.addEventListener("click", restartWrapped);
+    document.getElementById("exportPngBtn").addEventListener("click", exportCurrentPng);
+    document.getElementById("exportVidBtn").addEventListener("click", exportFullVideo);
+    document.getElementById("cancelRenderBtn").addEventListener("click", () => { cancelVideoFlag = true; });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); next(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
+      else if (e.key === " ") { e.preventDefault(); togglePause(); }
+    });
+
+    buildProgressBars();
+    renderSlide(0);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

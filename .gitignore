@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.json
+my_wrapped.html
+antigravity_wrapped*.html
+.DS_Store
+Thumbs.db
